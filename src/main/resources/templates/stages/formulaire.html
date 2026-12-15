@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Stage')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+
+                    <!-- Le titre change selon ajout / modification -->
+                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;"
+                         th:text="${stage.id == null} ? 'Ajouter un stage' : 'Modifier un stage'">
+                        Ajouter un stage
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form th:action="@{/stages}" th:object="${stage}" method="post" novalidate>
+
+                            <!-- Champ caché : garde l'id pendant la modification -->
+                            <input type="hidden" th:field="*{id}">
+
+                            <!-- Sujet -->
+                            <div class="mb-3">
+                                <label class="form-label">Sujet du stage</label>
+                                <input type="text" th:field="*{sujet}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : Chatbot RAG pour l'orientation">
+                                <div class="invalid-feedback" th:errors="*{sujet}">Erreur sujet</div>
+                            </div>
+
+                            <!-- Étudiant + Entreprise -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Étudiant</label>
+                                    <select th:field="*{etudiantId}" class="form-select" th:errorclass="is-invalid">
+                                        <option value="">-- Choisir un étudiant --</option>
+                                        <option th:each="e : ${listeEtudiants}"
+                                                th:value="${e.id}"
+                                                th:text="${e.prenom + ' ' + e.nom + ' (' + e.classe + ')'}">Étudiant</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{etudiantId}">Erreur étudiant</div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Entreprise d'accueil</label>
+                                    <select th:field="*{entrepriseId}" class="form-select" th:errorclass="is-invalid">
+                                        <option value="">-- Choisir une entreprise --</option>
+                                        <option th:each="e : ${listeEntreprises}"
+                                                th:value="${e.id}"
+                                                th:text="${e.nom}">Entreprise</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:errors="*{entrepriseId}">Erreur entreprise</div>
+                                </div>
+                            </div>
+
+                            <!-- Enseignant encadrant (facultatif) -->
+                            <div class="mb-3">
+                                <label class="form-label">Enseignant encadrant <span class="text-muted">(facultatif)</span></label>
+                                <select th:field="*{enseignantId}" class="form-select">
+                                    <option value="">-- Non affecté --</option>
+                                    <option th:each="e : ${listeEnseignants}"
+                                            th:value="${e.id}"
+                                            th:text="${e.prenom + ' ' + e.nom + ' – ' + e.specialite}">Enseignant</option>
+                                </select>
+                            </div>
+
+                            <!-- Dates -->
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date de début</label>
+                                    <input type="date" th:field="*{dateDebut}" class="form-control"
+                                           th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{dateDebut}">Erreur date début</div>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Date de fin</label>
+                                    <input type="date" th:field="*{dateFin}" class="form-control"
+                                           th:errorclass="is-invalid">
+                                    <div class="invalid-feedback" th:errors="*{dateFin}">Erreur date fin</div>
+                                </div>
+                            </div>
+
+                            <!-- Statut -->
+                            <div class="mb-4">
+                                <label class="form-label">Statut</label>
+                                <select th:field="*{statut}" class="form-select" th:errorclass="is-invalid">
+                                    <option value="EN_ATTENTE">En attente</option>
+                                    <option value="EN_COURS">En cours</option>
+                                    <option value="TERMINE">Terminé</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{statut}">Erreur statut</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/stages}" class="btn btn-outline-secondary">Annuler</a>
+                                <button type="submit" class="btn btn-warning fw-bold">Enregistrer</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

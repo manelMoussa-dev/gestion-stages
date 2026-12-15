@@ -1,12 +1,13 @@
 package tn.iit.gestionstages.controller.web.demo;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Component;
 
 // ⚠️ CLASSE TEMPORAIRE : "armoire commune" des données d'exemple.
-// Sera remplacée par les services du membre 3 (EtudiantService, EnseignantService...).
+// Sera remplacée par les services du membre 3 (EtudiantService, StageService...).
 @Component
 public class DonneesDemo {
 
@@ -28,7 +29,15 @@ public class DonneesDemo {
         new EntrepriseDemo(3L, "NetSecure", "Avenue Habib Bourguiba, Sousse", "Réseaux et Cybersécurité", "stage@netsecure.tn")
     ));
 
+    private final List<StageDemo> stages = new ArrayList<>(List.of(
+        new StageDemo(1L, "Chatbot RAG pour l'orientation des étudiants",
+                LocalDate.of(2027, 2, 1), LocalDate.of(2027, 6, 30), "EN_COURS", 1L, 2L, 1L),
+        new StageDemo(2L, "Application web de gestion des ressources humaines",
+                LocalDate.of(2027, 2, 15), LocalDate.of(2027, 7, 15), "EN_ATTENTE", 2L, 1L, null)
+    ));
+
     public List<EtudiantDemo> getEtudiants() { return etudiants; }
     public List<EnseignantDemo> getEnseignants() { return enseignants; }
     public List<EntrepriseDemo> getEntreprises() { return entreprises; }
+    public List<StageDemo> getStages() { return stages; }
 }
