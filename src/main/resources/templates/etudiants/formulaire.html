@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Ajouter un étudiant')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow-sm">
+                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;">
+                        Ajouter un étudiant
+                    </div>
+                    <div class="card-body p-4">
+
+                        <form th:action="@{/etudiants}" th:object="${etudiant}" method="post">
+
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" class="form-control" placeholder="Ex : Moussa">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" th:field="*{prenom}" class="form-control" placeholder="Ex : Manel">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" class="form-control" placeholder="Ex : manel.moussa@iit.tn">
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Classe</label>
+                                <select th:field="*{classe}" class="form-select">
+                                    <option value="">-- Choisir une classe --</option>
+                                    <option value="ING3-IA">ING3-IA</option>
+                                    <option value="ING3-GL">ING3-GL</option>
+                                    <option value="ING2">ING2</option>
+                                    <option value="ING1">ING1</option>
+                                </select>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/etudiants}" class="btn btn-outline-secondary">Annuler</a>
+                                <button type="submit" class="btn btn-warning fw-bold">Enregistrer</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

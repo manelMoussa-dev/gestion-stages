@@ -16,6 +16,14 @@
         </div>
 
         <!-- Message si la liste est vide -->
+		
+		<!-- Message de succès -->
+		<div th:if="${message}" class="alert alert-success alert-dismissible fade show">
+		    <span th:text="${message}">Message</span>
+		    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+		
+		
         <div th:if="${#lists.isEmpty(etudiants)}" class="alert alert-info">
             Aucun étudiant pour le moment.
         </div>
