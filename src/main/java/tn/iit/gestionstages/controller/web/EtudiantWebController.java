@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,19 +17,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
 import tn.iit.gestionstages.controller.web.demo.EtudiantDemo;
 
 @Controller
 @RequestMapping("/etudiants")
 public class EtudiantWebController {
 
-    // ⚠️ Données d'exemple TEMPORAIRES (en attendant le service du membre 3)
-    private final List<EtudiantDemo> etudiants = new ArrayList<>(List.of(
-        new EtudiantDemo(1L, "Moussa", "Manel", "manel.moussa@iit.tn", "ING3-IA"),
-        new EtudiantDemo(2L, "Maalej", "Sabrine", "sabrine.maalej@iit.tn", "ING3-IA"),
-        new EtudiantDemo(3L, "Feki", "Mohamed Amin", "mohamedamin.feki@iit.tn", "ING3-IA")
-    ));
+    // La liste vient maintenant de l'armoire commune DonneesDemo
+    private final List<EtudiantDemo> etudiants;
     private long prochainId = 4;
+
+    // Spring "injecte" automatiquement DonneesDemo ici
+    public EtudiantWebController(DonneesDemo donneesDemo) {
+        this.etudiants = donneesDemo.getEtudiants();
+    }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
     @InitBinder
@@ -38,7 +39,7 @@ public class EtudiantWebController {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }
 
-    // Petite méthode utilitaire : chercher un étudiant par son id
+    // Chercher un étudiant par son id
     private Optional<EtudiantDemo> trouver(Long id) {
         return etudiants.stream().filter(e -> e.getId().equals(id)).findFirst();
     }
@@ -76,18 +77,15 @@ public class EtudiantWebController {
                               BindingResult resultat,
                               RedirectAttributes redirectAttributes) {
 
-        // S'il y a des erreurs : on réaffiche le formulaire avec les messages rouges
         if (resultat.hasErrors()) {
             return "etudiants/formulaire";
         }
 
         if (etudiant.getId() == null) {
-            // ➕ Ajout
             etudiant.setId(prochainId++);
             etudiants.add(etudiant);
             redirectAttributes.addFlashAttribute("message", "Étudiant ajouté avec succès !");
         } else {
-            // ✏️ Modification : on remplace l'ancien par le nouveau
             for (int i = 0; i < etudiants.size(); i++) {
                 if (etudiants.get(i).getId().equals(etudiant.getId())) {
                     etudiants.set(i, etudiant);

@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,19 +17,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
 import tn.iit.gestionstages.controller.web.demo.EntrepriseDemo;
 
 @Controller
 @RequestMapping("/entreprises")
 public class EntrepriseWebController {
 
-    // ⚠️ Données d'exemple TEMPORAIRES (en attendant le service du membre 3)
-    private final List<EntrepriseDemo> entreprises = new ArrayList<>(List.of(
-        new EntrepriseDemo(1L, "TechNova", "Route de Tunis km 5, Sfax", "Développement logiciel", "contact@technova.tn"),
-        new EntrepriseDemo(2L, "DataSphere", "Centre Urbain Nord, Tunis", "Data et Intelligence Artificielle", "rh@datasphere.tn"),
-        new EntrepriseDemo(3L, "NetSecure", "Avenue Habib Bourguiba, Sousse", "Réseaux et Cybersécurité", "stage@netsecure.tn")
-    ));
+    // La liste vient maintenant de l'armoire commune DonneesDemo
+    private final List<EntrepriseDemo> entreprises;
     private long prochainId = 4;
+
+    public EntrepriseWebController(DonneesDemo donneesDemo) {
+        this.entreprises = donneesDemo.getEntreprises();
+    }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
     @InitBinder

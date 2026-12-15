@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,19 +17,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
+import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
 import tn.iit.gestionstages.controller.web.demo.EnseignantDemo;
 
 @Controller
 @RequestMapping("/enseignants")
 public class EnseignantWebController {
 
-    // ⚠️ Données d'exemple TEMPORAIRES (en attendant le service du membre 3)
-    private final List<EnseignantDemo> enseignants = new ArrayList<>(List.of(
-        new EnseignantDemo(1L, "Ben Salem", "Karim", "karim.bensalem@iit.tn", "Intelligence Artificielle"),
-        new EnseignantDemo(2L, "Jaziri", "Leila", "leila.jaziri@iit.tn", "Génie Logiciel"),
-        new EnseignantDemo(3L, "Hammami", "Nabil", "nabil.hammami@iit.tn", "Big Data")
-    ));
+    // La liste vient maintenant de l'armoire commune DonneesDemo
+    private final List<EnseignantDemo> enseignants;
     private long prochainId = 4;
+
+    public EnseignantWebController(DonneesDemo donneesDemo) {
+        this.enseignants = donneesDemo.getEnseignants();
+    }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
     @InitBinder
