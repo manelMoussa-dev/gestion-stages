@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragments/layout :: head('Ajouter un étudiant')}"></head>
+<head th:replace="~{fragments/layout :: head('Étudiant')}"></head>
 
 <body class="bg-light d-flex flex-column min-vh-100">
 
@@ -11,12 +11,19 @@
         <div class="row justify-content-center">
             <div class="col-md-7">
                 <div class="card shadow-sm">
-                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;">
+
+                    <!-- Le titre change selon ajout / modification -->
+                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;"
+                         th:text="${etudiant.id == null} ? 'Ajouter un étudiant' : 'Modifier un étudiant'">
                         Ajouter un étudiant
                     </div>
+
                     <div class="card-body p-4">
 
                         <form th:action="@{/etudiants}" th:object="${etudiant}" method="post" novalidate>
+
+                            <!-- Champ caché : garde l'id pendant la modification -->
+                            <input type="hidden" th:field="*{id}">
 
                             <div class="mb-3">
                                 <label class="form-label">Nom</label>
