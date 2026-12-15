@@ -1,12 +1,27 @@
 package tn.iit.gestionstages.controller.web.demo;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 // ⚠️ CLASSE TEMPORAIRE : sera remplacée par l'entité Etudiant du membre 3
 public class EtudiantDemo {
 
     private Long id;
+
+    @NotBlank(message = "Le nom est obligatoire")
+    @Size(min = 2, max = 50, message = "Le nom doit contenir entre 2 et 50 caractères")
     private String nom;
+
+    @NotBlank(message = "Le prénom est obligatoire")
+    @Size(min = 2, max = 50, message = "Le prénom doit contenir entre 2 et 50 caractères")
     private String prenom;
+
+    @NotBlank(message = "L'email est obligatoire")
+    @Email(message = "L'email n'est pas valide")
     private String email;
+
+    @NotBlank(message = "La classe est obligatoire")
     private String classe;
 
     // Constructeur vide : obligatoire pour les formulaires
