@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+
+        <!-- Titre + bouton Ajouter -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">Liste des étudiants</h2>
+            <a th:href="@{/etudiants/nouveau}" class="btn btn-warning fw-bold">+ Ajouter un étudiant</a>
+        </div>
+
+        <!-- Message de succès (vert) -->
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${message}">Message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Message d'erreur (rouge) -->
+        <div th:if="${erreur}" class="alert alert-danger alert-dismissible fade show">
+            <span th:text="${erreur}">Erreur</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Message si la liste est vide -->
+        <div th:if="${#lists.isEmpty(etudiants)}" class="alert alert-info">
+            Aucun étudiant pour le moment.
+        </div>
+
+        <!-- Tableau des étudiants -->
+        <div th:unless="${#lists.isEmpty(etudiants)}" class="card shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Email</th>
+                        <th>Classe</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${etudiants}">
+                        <td th:text="${e.id}">1</td>
+                        <td th:text="${e.nom}">Nom</td>
+                        <td th:text="${e.prenom}">Prénom</td>
+                        <td th:text="${e.email}">email</td>
+                        <td><span class="badge text-bg-primary" th:text="${e.classe}">Classe</span></td>
+                        <td class="text-end">
+                            <!-- Modifier : un simple lien (GET) -->
+                            <a th:href="@{/etudiants/{id}/modifier(id=${e.id})}"
+                               class="btn btn-sm btn-outline-primary">Modifier</a>
+
+                            <!-- Supprimer : un petit formulaire (POST) avec confirmation -->
+                            <form th:action="@{/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cet étudiant ?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

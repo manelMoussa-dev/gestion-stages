@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Enseignant')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow-sm">
+
+                    <!-- Le titre change selon ajout / modification -->
+                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;"
+                         th:text="${enseignant.id == null} ? 'Ajouter un enseignant' : 'Modifier un enseignant'">
+                        Ajouter un enseignant
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form th:action="@{/enseignants}" th:object="${enseignant}" method="post" novalidate>
+
+                            <!-- Champ caché : garde l'id pendant la modification -->
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" th:field="*{nom}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : Ben Salem">
+                                <div class="invalid-feedback" th:errors="*{nom}">Erreur nom</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" th:field="*{prenom}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : Karim">
+                                <div class="invalid-feedback" th:errors="*{prenom}">Erreur prénom</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" th:field="*{email}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : karim.bensalem@iit.tn">
+                                <div class="invalid-feedback" th:errors="*{email}">Erreur email</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Spécialité</label>
+                                <select th:field="*{specialite}" class="form-select" th:errorclass="is-invalid">
+                                    <option value="">-- Choisir une spécialité --</option>
+                                    <option value="Intelligence Artificielle">Intelligence Artificielle</option>
+                                    <option value="Génie Logiciel">Génie Logiciel</option>
+                                    <option value="Big Data">Big Data</option>
+                                    <option value="Réseaux et Sécurité">Réseaux et Sécurité</option>
+                                    <option value="Systèmes Embarqués">Systèmes Embarqués</option>
+                                    <option value="Mathématiques">Mathématiques</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{specialite}">Erreur spécialité</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/enseignants}" class="btn btn-outline-secondary">Annuler</a>
+                                <button type="submit" class="btn btn-warning fw-bold">Enregistrer</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

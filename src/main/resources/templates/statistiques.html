@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Statistiques')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+
+        <h2 class="mb-4">Tableau de bord des stages</h2>
+
+        <!-- ===== Les 4 cartes de chiffres ===== -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm text-center p-3 border-0 border-top border-4 border-primary">
+                    <div class="text-muted">Étudiants</div>
+                    <div class="display-5 fw-bold" style="color: #1C39BB;" th:text="${nbEtudiants}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm text-center p-3 border-0 border-top border-4 border-success">
+                    <div class="text-muted">Enseignants</div>
+                    <div class="display-5 fw-bold text-success" th:text="${nbEnseignants}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm text-center p-3 border-0 border-top border-4 border-info">
+                    <div class="text-muted">Entreprises</div>
+                    <div class="display-5 fw-bold text-info" th:text="${nbEntreprises}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm text-center p-3 border-0 border-top border-4 border-warning">
+                    <div class="text-muted">Stages</div>
+                    <div class="display-5 fw-bold text-warning" th:text="${nbStages}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Taux d'encadrement ===== -->
+        <div class="card shadow-sm p-4 mb-4">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="fw-bold">Taux d'encadrement des stages</span>
+                <span>
+                    <span th:text="${avecEncadrant}">0</span> encadrés /
+                    <span class="text-danger fw-bold" th:text="${nonAffectes}">0</span> non affectés
+                </span>
+            </div>
+            <div class="progress" style="height: 28px;">
+                <div class="progress-bar bg-success fw-bold"
+                     th:style="'width: ' + ${tauxEncadrement} + '%'"
+                     th:text="${tauxEncadrement} + ' %'">0 %</div>
+            </div>
+        </div>
+
+        <!-- ===== Les 2 graphiques ===== -->
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="card shadow-sm p-4 h-100">
+                    <h5 class="mb-3">Stages par statut</h5>
+                    <canvas id="graphiqueStatuts"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card shadow-sm p-4 h-100">
+                    <h5 class="mb-3">Stages par entreprise</h5>
+                    <canvas id="graphiqueEntreprises"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+    <!-- Bibliothèque Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Thymeleaf envoie les chiffres Java au JavaScript -->
+    <script th:inline="javascript">
+        const enAttente = /*[[${enAttente}]]*/ 0;
+        const enCours   = /*[[${enCours}]]*/ 0;
+        const termines  = /*[[${termines}]]*/ 0;
+        const nomsEntreprises     = /*[[${nomsEntreprises}]]*/ [];
+        const stagesParEntreprise = /*[[${stagesParEntreprise}]]*/ [];
+
+        // 🍩 Graphique en anneau : statuts
+        new Chart(document.getElementById('graphiqueStatuts'), {
+            type: 'doughnut',
+            data: {
+                labels: ['En attente', 'En cours', 'Terminé'],
+                datasets: [{
+                    data: [enAttente, enCours, termines],
+                    backgroundColor: ['#6c757d', '#1C39BB', '#198754']
+                }]
+            },
+            options: {
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+
+        // 📊 Graphique en barres : stages par entreprise
+        new Chart(document.getElementById('graphiqueEntreprises'), {
+            type: 'bar',
+            data: {
+                labels: nomsEntreprises,
+                datasets: [{
+                    label: 'Nombre de stages',
+                    data: stagesParEntreprise,
+                    backgroundColor: '#FFC107',
+                    borderColor: '#1C39BB',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    </script>
+
+</body>
+</html>

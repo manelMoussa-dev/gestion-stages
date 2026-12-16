@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Mon espace')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+
+        <!-- En-tête : qui est connecté -->
+        <div class="card shadow-sm p-4 mb-4 text-white" style="background-color: #1C39BB;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <div class="small text-warning">Espace enseignant encadrant</div>
+                    <h3 class="mb-1" th:text="${enseignant.prenom + ' ' + enseignant.nom}">Nom</h3>
+                    <span th:text="${enseignant.specialite + ' • ' + enseignant.email}">Spécialité</span>
+                </div>
+                <a th:href="@{/espace-enseignant}" class="btn btn-outline-light btn-sm">Changer de profil</a>
+            </div>
+        </div>
+
+        <!-- 3 petits chiffres -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm text-center p-3">
+                    <div class="text-muted">Étudiants encadrés</div>
+                    <div class="display-6 fw-bold" style="color: #1C39BB;" th:text="${nbEtudiants}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm text-center p-3">
+                    <div class="text-muted">Stages en cours</div>
+                    <div class="display-6 fw-bold text-primary" th:text="${enCours}">0</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm text-center p-3">
+                    <div class="text-muted">Stages terminés</div>
+                    <div class="display-6 fw-bold text-success" th:text="${termines}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <h4 class="mb-3">Mes étudiants en stage</h4>
+
+        <!-- Aucun stage -->
+        <div th:if="${#lists.isEmpty(mesStages)}" class="alert alert-info">
+            Aucun étudiant ne vous est affecté pour le moment.
+        </div>
+
+        <!-- Tableau de mes stages -->
+        <div th:unless="${#lists.isEmpty(mesStages)}" class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Sujet</th>
+                            <th>Entreprise</th>
+                            <th>Période</th>
+                            <th>Statut</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${mesStages}">
+                            <td class="fw-bold" th:text="${s.etudiantNom}">Étudiant</td>
+                            <td th:text="${s.sujet}">Sujet</td>
+                            <td th:text="${s.entrepriseNom}">Entreprise</td>
+                            <td class="small">
+                                <span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}">01/02/2027</span>
+                                <br>→ <span th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}">30/06/2027</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${s.statutCouleur}"
+                                      th:text="${s.statutLibelle}">Statut</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/espace-enseignant/{ens}/stages/{stage}(ens=${enseignant.id}, stage=${s.id})}"
+                                   class="btn btn-sm btn-warning fw-bold">Suivre ce stage →</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

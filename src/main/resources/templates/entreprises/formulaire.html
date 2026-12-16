@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Entreprise')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow-sm">
+
+                    <!-- Le titre change selon ajout / modification -->
+                    <div class="card-header text-white fw-bold" style="background-color: #1C39BB;"
+                         th:text="${entreprise.id == null} ? 'Ajouter une entreprise' : 'Modifier une entreprise'">
+                        Ajouter une entreprise
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form th:action="@{/entreprises}" th:object="${entreprise}" method="post" novalidate>
+
+                            <!-- Champ caché : garde l'id pendant la modification -->
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="mb-3">
+                                <label class="form-label">Nom de l'entreprise</label>
+                                <input type="text" th:field="*{nom}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : TechNova">
+                                <div class="invalid-feedback" th:errors="*{nom}">Erreur nom</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Adresse</label>
+                                <input type="text" th:field="*{adresse}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : Route de Tunis km 5, Sfax">
+                                <div class="invalid-feedback" th:errors="*{adresse}">Erreur adresse</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Secteur</label>
+                                <select th:field="*{secteur}" class="form-select" th:errorclass="is-invalid">
+                                    <option value="">-- Choisir un secteur --</option>
+                                    <option value="Développement logiciel">Développement logiciel</option>
+                                    <option value="Data et Intelligence Artificielle">Data et Intelligence Artificielle</option>
+                                    <option value="Réseaux et Cybersécurité">Réseaux et Cybersécurité</option>
+                                    <option value="Banque et Finance">Banque et Finance</option>
+                                    <option value="Télécommunications">Télécommunications</option>
+                                    <option value="Industrie">Industrie</option>
+                                    <option value="Conseil">Conseil</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{secteur}">Erreur secteur</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Email de contact</label>
+                                <input type="email" th:field="*{email}" class="form-control"
+                                       th:errorclass="is-invalid" placeholder="Ex : contact@technova.tn">
+                                <div class="invalid-feedback" th:errors="*{email}">Erreur email</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/entreprises}" class="btn btn-outline-secondary">Annuler</a>
+                                <button type="submit" class="btn btn-warning fw-bold">Enregistrer</button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>
