@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Suivi du stage')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+
+        <!-- Retour -->
+        <a th:href="@{/espace-enseignant/{id}(id=${enseignant.id})}" class="btn btn-sm btn-outline-secondary mb-3">
+            ← Retour à mes étudiants
+        </a>
+
+        <!-- Message de succès (vert) -->
+        <div th:if="${message}" class="alert alert-success alert-dismissible fade show">
+            <span th:text="${message}">Message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- ===== EN-TÊTE DU STAGE ===== -->
+        <div class="card shadow-sm p-4 mb-4 text-white" style="background-color: #1C39BB;">
+            <div class="small text-warning">Suivi du stage de</div>
+            <h3 class="mb-1" th:text="${stage.etudiantNom}">Étudiant</h3>
+            <div class="fw-bold mb-2" th:text="${stage.sujet}">Sujet</div>
+            <div class="small">
+                   <span th:text="${stage.entrepriseNom}">Entreprise</span> •
+                   <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}">début</span>
+                → <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}">fin</span> •
+                <span class="badge" th:classappend="${stage.statutCouleur}" th:text="${stage.statutLibelle}">Statut</span>
+            </div>
+
+            <!-- Progression -->
+            <div class="mt-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span>Progression validée</span>
+                    <span><span th:text="${nbValidees}">0</span> / <span th:text="${#lists.size(etapes)}">0</span> étapes</span>
+                </div>
+                <div class="progress bg-light" style="height: 22px;">
+                    <div class="progress-bar bg-warning text-dark fw-bold"
+                         th:style="'width: ' + ${progression} + '%'"
+                         th:text="${progression} + ' %'">0 %</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ===== COLONNE GAUCHE : réunions + observations ===== -->
+            <div class="col-lg-7">
+
+                <!-- 📅 RÉUNIONS -->
+                <div class="card shadow-sm mb-4" id="reunions">
+                    <div class="card-header fw-bold"> Réunions de suivi</div>
+                    <div class="card-body">
+
+                        <div th:if="${#lists.isEmpty(reunions)}" class="text-muted mb-3">Aucune réunion pour le moment.</div>
+
+                        <div th:each="r : ${reunions}" class="border-start border-4 border-primary ps-3 mb-3">
+                            <div class="fw-bold" th:text="${#temporals.format(r.date, 'dd/MM/yyyy')}">10/02/2027</div>
+                            <div th:text="${r.compteRendu}">Compte rendu</div>
+                        </div>
+
+                        <hr>
+                        <h6 class="fw-bold">Ajouter une réunion</h6>
+                        <form th:action="@{/espace-enseignant/{e}/stages/{s}/reunions(e=${enseignant.id}, s=${stage.id})}"
+                              th:object="${nouvelleReunion}" method="post" novalidate>
+                            <div class="mb-2">
+                                <input type="date" th:field="*{date}" class="form-control" th:errorclass="is-invalid">
+                                <div class="invalid-feedback" th:errors="*{date}">Erreur date</div>
+                            </div>
+                            <div class="mb-2">
+                                <textarea th:field="*{compteRendu}" rows="3" class="form-control" th:errorclass="is-invalid"
+                                          placeholder="Compte rendu de la réunion..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{compteRendu}">Erreur compte rendu</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">+ Ajouter la réunion</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 💬 OBSERVATIONS -->
+                <div class="card shadow-sm" id="observations">
+                    <div class="card-header fw-bold"> Observations et recommandations</div>
+                    <div class="card-body">
+
+                        <div th:if="${#lists.isEmpty(observations)}" class="text-muted mb-3">Aucune observation pour le moment.</div>
+
+                        <div th:each="o : ${observations}" class="mb-3 p-3 bg-light rounded">
+                            <div class="small text-muted" th:text="${#temporals.format(o.date, 'dd/MM/yyyy')}">05/03/2027</div>
+                            <div th:text="${o.contenu}">Observation</div>
+                            <div th:if="${o.recommandation != null}" class="alert alert-warning py-2 px-3 mt-2 mb-0 small">
+                                 <strong>Recommandation :</strong> <span th:text="${o.recommandation}">Recommandation</span>
+                            </div>
+                        </div>
+
+                        <hr>
+                        <h6 class="fw-bold">Ajouter une observation</h6>
+                        <form th:action="@{/espace-enseignant/{e}/stages/{s}/observations(e=${enseignant.id}, s=${stage.id})}"
+                              th:object="${nouvelleObservation}" method="post" novalidate>
+                            <div class="mb-2">
+                                <textarea th:field="*{contenu}" rows="3" class="form-control" th:errorclass="is-invalid"
+                                          placeholder="Votre observation sur le travail de l'étudiant..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{contenu}">Erreur observation</div>
+                            </div>
+                            <div class="mb-2">
+                                <textarea th:field="*{recommandation}" rows="2" class="form-control" th:errorclass="is-invalid"
+                                          placeholder="Recommandation (facultatif)"></textarea>
+                                <div class="invalid-feedback" th:errors="*{recommandation}">Erreur recommandation</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">+ Ajouter l'observation</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ===== COLONNE DROITE : étapes ===== -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm" id="etapes">
+                    <div class="card-header fw-bold"> Étapes de progression</div>
+                    <div class="card-body">
+
+                        <div th:if="${#lists.isEmpty(etapes)}" class="text-muted">
+                            L'étudiant n'a encore déclaré aucune étape.
+                        </div>
+
+                        <div th:each="e : ${etapes}" class="mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold" th:text="${e.titre}">Titre</div>
+                                    <div class="small text-muted" th:text="${e.description}">Description</div>
+                                </div>
+                                <span th:if="${e.validee}" class="badge text-bg-success">Validée</span>
+                                <span th:unless="${e.validee}" class="badge text-bg-secondary">À valider</span>
+                            </div>
+
+                            <!-- Avancement déclaré par l'étudiant -->
+                            <div class="progress my-2" style="height: 8px;">
+                                <div class="progress-bar" th:style="'width: ' + ${e.pourcentage} + '%'"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="small text-muted">Avancement déclaré : <span th:text="${e.pourcentage}">0</span> %</span>
+
+                                <form th:action="@{/espace-enseignant/{ens}/stages/{s}/etapes/{et}/valider(ens=${enseignant.id}, s=${stage.id}, et=${e.id})}"
+                                      method="post">
+                                    <button th:if="${!e.validee}" type="submit" class="btn btn-sm btn-success"> Valider</button>
+                                    <button th:if="${e.validee}" type="submit" class="btn btn-sm btn-outline-secondary">Annuler</button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>
