@@ -64,6 +64,9 @@ public class DonneesDemo {
         new EtapeDemo(6L, 3L, "Choix des outils IDS", "Comparaison Snort / Suricata", 80, false)
     ));
 
+    // Livrables déposés par l'étudiant
+    private final List<LivrableDemo> livrables = new ArrayList<>();
+
     public List<EtudiantDemo> getEtudiants() { return etudiants; }
     public List<EnseignantDemo> getEnseignants() { return enseignants; }
     public List<EntrepriseDemo> getEntreprises() { return entreprises; }
@@ -71,6 +74,7 @@ public class DonneesDemo {
     public List<ReunionDemo> getReunions() { return reunions; }
     public List<ObservationDemo> getObservations() { return observations; }
     public List<EtapeDemo> getEtapes() { return etapes; }
+    public List<LivrableDemo> getLivrables() { return livrables; }
 
     // 🔎 Chercher un enseignant par son id
     public Optional<EnseignantDemo> trouverEnseignant(Long id) {
