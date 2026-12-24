@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Espace enseignant')}"></head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="container py-5">
+
+        <h2 class="text-center mb-2">Espace enseignant</h2>
+        <p class="text-center text-muted mb-5">Choisissez votre profil pour accéder au suivi de vos stagiaires</p>
+
+        <!-- Message d'erreur (rouge) -->
+        <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}">Erreur</div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4" th:each="e : ${enseignants}">
+                <div class="card shadow-sm h-100 text-center p-4">
+                    <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center mx-auto mb-3"
+                         style="width: 70px; height: 70px; font-size: 1.6rem; background-color: #1C39BB;"
+                         th:text="${#strings.substring(e.prenom, 0, 1) + #strings.substring(e.nom, 0, 1)}">KB</div>
+                    <h5 class="mb-1" th:text="${e.prenom + ' ' + e.nom}">Nom</h5>
+                    <span class="badge text-bg-success mb-3" th:text="${e.specialite}">Spécialité</span>
+                    <a th:href="@{/espace-enseignant/{id}(id=${e.id})}" class="btn btn-warning fw-bold mt-auto">
+                        Accéder à mon espace
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>
