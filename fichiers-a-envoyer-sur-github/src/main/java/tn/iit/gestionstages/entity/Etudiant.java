@@ -1,35 +1,50 @@
-package tn.iit.gestionstages.controller.web.demo;
+package tn.iit.gestionstages.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-// ⚠️ CLASSE TEMPORAIRE : sera remplacée par l'entité Etudiant du membre 3
-public class EtudiantDemo {
+// Étudiant stagiaire
+@Entity
+@Table(name = "etudiants")
+public class Etudiant {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @NotBlank(message = "Le nom est obligatoire")
     @Size(min = 2, max = 50, message = "Le nom doit contenir entre 2 et 50 caractères")
+    @Column(nullable = false, length = 50)
     private String nom;
 
     @NotBlank(message = "Le prénom est obligatoire")
     @Size(min = 2, max = 50, message = "Le prénom doit contenir entre 2 et 50 caractères")
+    @Column(nullable = false, length = 50)
     private String prenom;
 
     @NotBlank(message = "L'email est obligatoire")
     @Email(message = "L'email n'est pas valide")
+    @Size(max = 150, message = "L'email ne doit pas dépasser 150 caractères")
+    @Column(nullable = false, length = 150)
     private String email;
 
     @NotBlank(message = "La classe est obligatoire")
+    @Size(max = 50, message = "La classe ne doit pas dépasser 50 caractères")
+    @Column(nullable = false, length = 50)
     private String classe;
 
-    // Constructeur vide : obligatoire pour les formulaires
-    public EtudiantDemo() {
+    // Constructeur vide : obligatoire pour JPA et pour les formulaires
+    public Etudiant() {
     }
 
-    public EtudiantDemo(Long id, String nom, String prenom, String email, String classe) {
-        this.id = id;
+    public Etudiant(String nom, String prenom, String email, String classe) {
         this.nom = nom;
         this.prenom = prenom;
         this.email = email;

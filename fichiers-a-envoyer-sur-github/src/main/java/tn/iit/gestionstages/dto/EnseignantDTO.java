@@ -1,11 +1,13 @@
-package tn.iit.gestionstages.controller.web.demo;
+package tn.iit.gestionstages.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-// ⚠️ CLASSE TEMPORAIRE : sera remplacée par l'entité Enseignant du membre 3
-public class EnseignantDemo {
+import tn.iit.gestionstages.entity.Enseignant;
+
+// Données d'un enseignant échangées en JSON
+public class EnseignantDTO {
 
     private Long id;
 
@@ -24,26 +26,23 @@ public class EnseignantDemo {
     @NotBlank(message = "La spécialité est obligatoire")
     private String specialite;
 
-    // Constructeur vide : obligatoire pour les formulaires
-    public EnseignantDemo() {
+    public EnseignantDTO() {
     }
 
-    public EnseignantDemo(Long id, String nom, String prenom, String email, String specialite) {
-        this.id = id;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.email = email;
-        this.specialite = specialite;
+    public EnseignantDTO(Enseignant e) {
+        this.id = e.getId();
+        this.nom = e.getNom();
+        this.prenom = e.getPrenom();
+        this.email = e.getEmail();
+        this.specialite = e.getSpecialite();
     }
 
-    // Getters
     public Long getId() { return id; }
     public String getNom() { return nom; }
     public String getPrenom() { return prenom; }
     public String getEmail() { return email; }
     public String getSpecialite() { return specialite; }
 
-    // Setters
     public void setId(Long id) { this.id = id; }
     public void setNom(String nom) { this.nom = nom; }
     public void setPrenom(String prenom) { this.prenom = prenom; }

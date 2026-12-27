@@ -1,15 +1,16 @@
-package tn.iit.gestionstages.controller.web.demo;
+package tn.iit.gestionstages.dto;
 
 import java.time.LocalDate;
 
-import org.springframework.format.annotation.DateTimeFormat;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-// CLASSE TEMPORAIRE : sera remplacée par l'entité Stage du membre 3
-public class StageDemo {
+import tn.iit.gestionstages.entity.Stage;
+
+// Données d'un stage échangées en JSON
+public class StageDTO {
 
     private Long id;
 
@@ -18,60 +19,44 @@ public class StageDemo {
     private String sujet;
 
     @NotNull(message = "La date de début est obligatoire")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateDebut;
 
     @NotNull(message = "La date de fin est obligatoire")
-    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateFin;
 
     @NotBlank(message = "Le statut est obligatoire")
-    private String statut;          // EN_ATTENTE, EN_COURS ou TERMINE
+    @Pattern(regexp = "EN_ATTENTE|EN_COURS|TERMINE", message = "Statut inconnu")
+    private String statut;
 
     @NotNull(message = "Choisissez un étudiant")
-    private Long etudiantId;        // comme une clé étrangère
+    private Long etudiantId;
 
     @NotNull(message = "Choisissez une entreprise")
-    private Long entrepriseId;      // comme une clé étrangère
+    private Long entrepriseId;
 
-    private Long enseignantId;      // FACULTATIF : affecté par l'administrateur
-
-    // Noms à afficher dans le tableau (remplis par le contrôleur)
+    private Long enseignantId;
     private String etudiantNom;
     private String entrepriseNom;
     private String enseignantNom;
 
-    // Constructeur vide : obligatoire pour les formulaires
-    public StageDemo() {
+    public StageDTO() {
     }
 
-    public StageDemo(Long id, String sujet, LocalDate dateDebut, LocalDate dateFin, String statut,
-                     Long etudiantId, Long entrepriseId, Long enseignantId) {
-        this.id = id;
-        this.sujet = sujet;
-        this.dateDebut = dateDebut;
-        this.dateFin = dateFin;
-        this.statut = statut;
-        this.etudiantId = etudiantId;
-        this.entrepriseId = entrepriseId;
-        this.enseignantId = enseignantId;
+    public StageDTO(Stage s) {
+        this.id = s.getId();
+        this.sujet = s.getSujet();
+        this.dateDebut = s.getDateDebut();
+        this.dateFin = s.getDateFin();
+        this.statut = s.getStatut().name();
+        this.etudiantId = s.getEtudiant().getId();
+        this.entrepriseId = s.getEntreprise().getId();
+        this.enseignantId = s.getEnseignant() == null ? null : s.getEnseignant().getId();
+        this.etudiantNom = s.getEtudiant().getPrenom() + " " + s.getEtudiant().getNom();
+        this.entrepriseNom = s.getEntreprise().getNom();
+        this.enseignantNom = s.getEnseignant() == null ? null
+                : s.getEnseignant().getPrenom() + " " + s.getEnseignant().getNom();
     }
 
-    // Texte du statut affiché à l'utilisateur
-    public String getStatutLibelle() {
-        if ("EN_COURS".equals(statut)) return "En cours";
-        if ("TERMINE".equals(statut)) return "Terminé";
-        return "En attente";
-    }
-
-    // Couleur du badge Bootstrap selon le statut
-    public String getStatutCouleur() {
-        if ("EN_COURS".equals(statut)) return "text-bg-primary";
-        if ("TERMINE".equals(statut)) return "text-bg-success";
-        return "text-bg-secondary";
-    }
-
-    // Getters
     public Long getId() { return id; }
     public String getSujet() { return sujet; }
     public LocalDate getDateDebut() { return dateDebut; }
@@ -84,7 +69,6 @@ public class StageDemo {
     public String getEntrepriseNom() { return entrepriseNom; }
     public String getEnseignantNom() { return enseignantNom; }
 
-    // Setters
     public void setId(Long id) { this.id = id; }
     public void setSujet(String sujet) { this.sujet = sujet; }
     public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }
