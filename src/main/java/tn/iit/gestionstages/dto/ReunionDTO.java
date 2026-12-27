@@ -2,7 +2,7 @@ package tn.iit.gestionstages.dto;
 
 import java.time.LocalDate;
 
-import tn.iit.gestionstages.controller.web.demo.ReunionDemo;
+import tn.iit.gestionstages.entity.Reunion;
 
 // Réunion de suivi
 public class ReunionDTO {
@@ -14,7 +14,7 @@ public class ReunionDTO {
     public ReunionDTO() {
     }
 
-    public ReunionDTO(ReunionDemo r) {
+    public ReunionDTO(Reunion r) {
         this.id = r.getId();
         this.date = r.getDate();
         this.compteRendu = r.getCompteRendu();

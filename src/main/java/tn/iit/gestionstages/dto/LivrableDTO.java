@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
-import tn.iit.gestionstages.controller.web.demo.LivrableDemo;
+import tn.iit.gestionstages.entity.Livrable;
 
 // Lien vers un livrable déposé par l'étudiant
 public class LivrableDTO {
@@ -24,7 +24,7 @@ public class LivrableDTO {
     public LivrableDTO() {
     }
 
-    public LivrableDTO(LivrableDemo l) {
+    public LivrableDTO(Livrable l) {
         this.id = l.getId();
         this.titre = l.getTitre();
         this.lien = l.getLien();

@@ -2,7 +2,7 @@ package tn.iit.gestionstages.dto;
 
 import java.time.LocalDate;
 
-import tn.iit.gestionstages.controller.web.demo.ObservationDemo;
+import tn.iit.gestionstages.entity.Observation;
 
 // Observation de l'encadrant
 public class ObservationDTO {
@@ -15,7 +15,7 @@ public class ObservationDTO {
     public ObservationDTO() {
     }
 
-    public ObservationDTO(ObservationDemo o) {
+    public ObservationDTO(Observation o) {
         this.id = o.getId();
         this.date = o.getDate();
         this.contenu = o.getContenu();

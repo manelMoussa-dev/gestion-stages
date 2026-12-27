@@ -3,7 +3,7 @@ package tn.iit.gestionstages.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
-import tn.iit.gestionstages.controller.web.demo.EntrepriseDemo;
+import tn.iit.gestionstages.entity.Entreprise;
 
 // Données d'une entreprise échangées en JSON
 public class EntrepriseDTO {
@@ -26,7 +26,7 @@ public class EntrepriseDTO {
     public EntrepriseDTO() {
     }
 
-    public EntrepriseDTO(EntrepriseDemo e) {
+    public EntrepriseDTO(Entreprise e) {
         this.id = e.getId();
         this.nom = e.getNom();
         this.adresse = e.getAdresse();

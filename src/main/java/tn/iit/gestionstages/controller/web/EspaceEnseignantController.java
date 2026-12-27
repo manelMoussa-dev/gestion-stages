@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -19,23 +18,28 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
-import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
-import tn.iit.gestionstages.controller.web.demo.EnseignantDemo;
-import tn.iit.gestionstages.controller.web.demo.EtapeDemo;
-import tn.iit.gestionstages.controller.web.demo.ObservationDemo;
-import tn.iit.gestionstages.controller.web.demo.ReunionDemo;
-import tn.iit.gestionstages.controller.web.demo.StageDemo;
+import tn.iit.gestionstages.controller.web.form.StageForm;
+import tn.iit.gestionstages.entity.Enseignant;
+import tn.iit.gestionstages.entity.EtapeAvancement;
+import tn.iit.gestionstages.entity.Observation;
+import tn.iit.gestionstages.entity.Reunion;
+import tn.iit.gestionstages.service.EnseignantService;
+import tn.iit.gestionstages.service.StageService;
+import tn.iit.gestionstages.service.SuiviService;
 
 @Controller
 @RequestMapping("/espace-enseignant")
 public class EspaceEnseignantController {
 
-    private final DonneesDemo donnees;
-    private long prochainIdReunion = 100;
-    private long prochainIdObservation = 100;
+    private final EnseignantService enseignantService;
+    private final StageService stageService;
+    private final SuiviService suiviService;
 
-    public EspaceEnseignantController(DonneesDemo donnees) {
-        this.donnees = donnees;
+    public EspaceEnseignantController(EnseignantService enseignantService, StageService stageService,
+                                      SuiviService suiviService) {
+        this.enseignantService = enseignantService;
+        this.stageService = stageService;
+        this.suiviService = suiviService;
     }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
@@ -47,7 +51,7 @@ public class EspaceEnseignantController {
     // ================= 1) CHOIX DU PROFIL =================
     @GetMapping
     public String choisirEnseignant(Model model) {
-        model.addAttribute("enseignants", donnees.getEnseignants());
+        model.addAttribute("enseignants", enseignantService.lister());
         return "espace-enseignant/choix";
     }
 
@@ -56,16 +60,15 @@ public class EspaceEnseignantController {
     public String tableauDeBord(@PathVariable Long enseignantId, Model model,
                                 RedirectAttributes redirectAttributes) {
 
-        Optional<EnseignantDemo> enseignant = donnees.trouverEnseignant(enseignantId);
+        Optional<Enseignant> enseignant = enseignantService.trouver(enseignantId);
         if (enseignant.isEmpty()) {
             redirectAttributes.addFlashAttribute("erreur", "Enseignant introuvable.");
             return "redirect:/espace-enseignant";
         }
 
-        List<StageDemo> mesStages = donnees.getStages().stream()
-                .filter(s -> enseignantId.equals(s.getEnseignantId()))
+        List<StageForm> mesStages = stageService.listerParEnseignant(enseignantId).stream()
+                .map(StageForm::new)
                 .toList();
-        mesStages.forEach(donnees::completerNoms);
 
         long enCours  = mesStages.stream().filter(s -> "EN_COURS".equals(s.getStatut())).count();
         long termines = mesStages.stream().filter(s -> "TERMINE".equals(s.getStatut())).count();
@@ -81,31 +84,23 @@ public class EspaceEnseignantController {
     // ================= 3) PAGE DE SUIVI D'UN STAGE =================
 
     // 🔒 Le stage doit exister ET être encadré par CET enseignant
-    private Optional<StageDemo> stageDeLEnseignant(Long enseignantId, Long stageId) {
-        return donnees.getStages().stream()
-                .filter(s -> s.getId().equals(stageId) && enseignantId.equals(s.getEnseignantId()))
-                .findFirst();
+    private Optional<StageForm> stageDeLEnseignant(Long enseignantId, Long stageId) {
+        return stageService.trouverPourEnseignant(stageId, enseignantId).map(StageForm::new);
     }
 
     // Prépare toutes les données de la page de suivi
-    private void remplirPageSuivi(Model model, EnseignantDemo enseignant, StageDemo stage) {
-        donnees.completerNoms(stage);
-
-        List<ReunionDemo> reunions = donnees.getReunions().stream()
-                .filter(r -> r.getStageId().equals(stage.getId()))
-                .sorted(Comparator.comparing(ReunionDemo::getDate).reversed())
+    private void remplirPageSuivi(Model model, Enseignant enseignant, StageForm stage) {
+        List<Reunion> reunions = suiviService.listerReunions(stage.getId()).stream()
+                .sorted(Comparator.comparing(Reunion::getDate).reversed())
                 .toList();
 
-        List<ObservationDemo> observations = donnees.getObservations().stream()
-                .filter(o -> o.getStageId().equals(stage.getId()))
-                .sorted(Comparator.comparing(ObservationDemo::getDate).reversed())
+        List<Observation> observations = suiviService.listerObservations(stage.getId()).stream()
+                .sorted(Comparator.comparing(Observation::getDate).reversed())
                 .toList();
 
-        List<EtapeDemo> etapes = donnees.getEtapes().stream()
-                .filter(e -> e.getStageId().equals(stage.getId()))
-                .toList();
+        List<EtapeAvancement> etapes = suiviService.listerEtapes(stage.getId());
 
-        long nbValidees = etapes.stream().filter(EtapeDemo::isValidee).count();
+        long nbValidees = etapes.stream().filter(EtapeAvancement::isValidee).count();
         long progression = etapes.isEmpty() ? 0 : Math.round(nbValidees * 100.0 / etapes.size());
 
         model.addAttribute("enseignant", enseignant);
@@ -118,10 +113,10 @@ public class EspaceEnseignantController {
 
         // Formulaires vides (sauf s'ils contiennent déjà des erreurs à réafficher)
         if (!model.containsAttribute("nouvelleReunion")) {
-            model.addAttribute("nouvelleReunion", new ReunionDemo());
+            model.addAttribute("nouvelleReunion", new Reunion());
         }
         if (!model.containsAttribute("nouvelleObservation")) {
-            model.addAttribute("nouvelleObservation", new ObservationDemo());
+            model.addAttribute("nouvelleObservation", new Observation());
         }
     }
 
@@ -130,8 +125,8 @@ public class EspaceEnseignantController {
     public String suivi(@PathVariable Long enseignantId, @PathVariable Long stageId,
                         Model model, RedirectAttributes redirectAttributes) {
 
-        Optional<EnseignantDemo> enseignant = donnees.trouverEnseignant(enseignantId);
-        Optional<StageDemo> stage = stageDeLEnseignant(enseignantId, stageId);
+        Optional<Enseignant> enseignant = enseignantService.trouver(enseignantId);
+        Optional<StageForm> stage = stageDeLEnseignant(enseignantId, stageId);
         if (enseignant.isEmpty() || stage.isEmpty()) {
             redirectAttributes.addFlashAttribute("erreur", "Stage introuvable ou non affecté à cet enseignant.");
             return "redirect:/espace-enseignant";
@@ -141,15 +136,27 @@ public class EspaceEnseignantController {
         return "espace-enseignant/suivi";
     }
 
-    // 📅 Ajouter une réunion
-    @PostMapping("/{enseignantId}/stages/{stageId}/reunions")
-    public String ajouterReunion(@PathVariable Long enseignantId, @PathVariable Long stageId,
-                                 @Valid @ModelAttribute("nouvelleReunion") ReunionDemo reunion,
-                                 BindingResult resultat,
-                                 Model model, RedirectAttributes redirectAttributes) {
+    // 📅 Afficher la page de suivi avec le formulaire de réunion REMPLI (modification)
+    @GetMapping("/{enseignantId}/stages/{stageId}/reunions/{reunionId}/modifier")
+    public String formulaireReunion(@PathVariable Long enseignantId, @PathVariable Long stageId,
+                                    @PathVariable Long reunionId,
+                                    Model model, RedirectAttributes redirectAttributes) {
 
-        Optional<EnseignantDemo> enseignant = donnees.trouverEnseignant(enseignantId);
-        Optional<StageDemo> stage = stageDeLEnseignant(enseignantId, stageId);
+        if (stageDeLEnseignant(enseignantId, stageId).isPresent()) {
+            model.addAttribute("nouvelleReunion", suiviService.obtenirReunion(stageId, reunionId));
+        }
+        return suivi(enseignantId, stageId, model, redirectAttributes);
+    }
+
+    // 📅 Enregistrer une réunion : AJOUT (pas d'id) ou MODIFICATION (avec id)
+    @PostMapping("/{enseignantId}/stages/{stageId}/reunions")
+    public String enregistrerReunion(@PathVariable Long enseignantId, @PathVariable Long stageId,
+                                     @Valid @ModelAttribute("nouvelleReunion") Reunion reunion,
+                                     BindingResult resultat,
+                                     Model model, RedirectAttributes redirectAttributes) {
+
+        Optional<Enseignant> enseignant = enseignantService.trouver(enseignantId);
+        Optional<StageForm> stage = stageDeLEnseignant(enseignantId, stageId);
         if (enseignant.isEmpty() || stage.isEmpty()) {
             return "redirect:/espace-enseignant";
         }
@@ -159,23 +166,39 @@ public class EspaceEnseignantController {
             return "espace-enseignant/suivi";
         }
 
-        reunion.setId(prochainIdReunion++);
-        reunion.setStageId(stageId);
-        donnees.getReunions().add(reunion);
+        if (reunion.getId() == null) {
+            suiviService.ajouterReunion(stageId, reunion);
+            redirectAttributes.addFlashAttribute("message", "Réunion ajoutée avec succès !");
+        } else {
+            suiviService.modifierReunion(stageId, reunion.getId(), reunion);
+            redirectAttributes.addFlashAttribute("message", "Réunion modifiée avec succès !");
+        }
+        return "redirect:/espace-enseignant/" + enseignantId + "/stages/" + stageId + "#reunions";
+    }
 
-        redirectAttributes.addFlashAttribute("message", "Réunion ajoutée avec succès !");
+    // 📅 Supprimer une réunion
+    @PostMapping("/{enseignantId}/stages/{stageId}/reunions/{reunionId}/supprimer")
+    public String supprimerReunion(@PathVariable Long enseignantId, @PathVariable Long stageId,
+                                   @PathVariable Long reunionId, RedirectAttributes redirectAttributes) {
+
+        if (stageDeLEnseignant(enseignantId, stageId).isEmpty()) {
+            return "redirect:/espace-enseignant";
+        }
+
+        suiviService.supprimerReunion(stageId, reunionId);
+        redirectAttributes.addFlashAttribute("message", "Réunion supprimée avec succès !");
         return "redirect:/espace-enseignant/" + enseignantId + "/stages/" + stageId + "#reunions";
     }
 
     // 💬 Ajouter une observation
     @PostMapping("/{enseignantId}/stages/{stageId}/observations")
     public String ajouterObservation(@PathVariable Long enseignantId, @PathVariable Long stageId,
-                                     @Valid @ModelAttribute("nouvelleObservation") ObservationDemo observation,
+                                     @Valid @ModelAttribute("nouvelleObservation") Observation observation,
                                      BindingResult resultat,
                                      Model model, RedirectAttributes redirectAttributes) {
 
-        Optional<EnseignantDemo> enseignant = donnees.trouverEnseignant(enseignantId);
-        Optional<StageDemo> stage = stageDeLEnseignant(enseignantId, stageId);
+        Optional<Enseignant> enseignant = enseignantService.trouver(enseignantId);
+        Optional<StageForm> stage = stageDeLEnseignant(enseignantId, stageId);
         if (enseignant.isEmpty() || stage.isEmpty()) {
             return "redirect:/espace-enseignant";
         }
@@ -185,10 +208,7 @@ public class EspaceEnseignantController {
             return "espace-enseignant/suivi";
         }
 
-        observation.setId(prochainIdObservation++);
-        observation.setStageId(stageId);
-        observation.setDate(LocalDate.now());   // date du jour automatique
-        donnees.getObservations().add(observation);
+        suiviService.ajouterObservation(stageId, observation);
 
         redirectAttributes.addFlashAttribute("message", "Observation ajoutée avec succès !");
         return "redirect:/espace-enseignant/" + enseignantId + "/stages/" + stageId + "#observations";
@@ -203,14 +223,9 @@ public class EspaceEnseignantController {
             return "redirect:/espace-enseignant";
         }
 
-        donnees.getEtapes().stream()
-                .filter(e -> e.getId().equals(etapeId) && e.getStageId().equals(stageId))
-                .findFirst()
-                .ifPresent(e -> {
-                    e.setValidee(!e.isValidee());   // on inverse : validée <-> non validée
-                    redirectAttributes.addFlashAttribute("message",
-                            e.isValidee() ? "Étape validée !" : "Validation annulée.");
-                });
+        EtapeAvancement etape = suiviService.basculerValidation(stageId, etapeId);
+        redirectAttributes.addFlashAttribute("message",
+                etape.isValidee() ? "Étape validée !" : "Validation annulée.");
 
         return "redirect:/espace-enseignant/" + enseignantId + "/stages/" + stageId + "#etapes";
     }
