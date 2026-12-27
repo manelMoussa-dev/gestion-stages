@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
-import tn.iit.gestionstages.controller.web.demo.EtapeDemo;
+import tn.iit.gestionstages.entity.EtapeAvancement;
 
 // Étape d'avancement déclarée par l'étudiant
 public class EtapeDTO {
@@ -25,7 +25,7 @@ public class EtapeDTO {
     public EtapeDTO() {
     }
 
-    public EtapeDTO(EtapeDemo e) {
+    public EtapeDTO(EtapeAvancement e) {
         this.id = e.getId();
         this.titre = e.getTitre();
         this.description = e.getDescription();

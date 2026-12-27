@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-import tn.iit.gestionstages.controller.web.demo.EtudiantDemo;
+import tn.iit.gestionstages.entity.Etudiant;
 
 // Données d'un étudiant échangées en JSON
 public class EtudiantDTO {
@@ -29,7 +29,7 @@ public class EtudiantDTO {
     public EtudiantDTO() {
     }
 
-    public EtudiantDTO(EtudiantDemo e) {
+    public EtudiantDTO(Etudiant e) {
         this.id = e.getId();
         this.nom = e.getNom();
         this.prenom = e.getPrenom();

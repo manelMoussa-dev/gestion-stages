@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-import tn.iit.gestionstages.controller.web.demo.StageDemo;
+import tn.iit.gestionstages.entity.Stage;
 
 // Données d'un stage échangées en JSON
 public class StageDTO {
@@ -42,18 +42,19 @@ public class StageDTO {
     public StageDTO() {
     }
 
-    public StageDTO(StageDemo s) {
+    public StageDTO(Stage s) {
         this.id = s.getId();
         this.sujet = s.getSujet();
         this.dateDebut = s.getDateDebut();
         this.dateFin = s.getDateFin();
-        this.statut = s.getStatut();
-        this.etudiantId = s.getEtudiantId();
-        this.entrepriseId = s.getEntrepriseId();
-        this.enseignantId = s.getEnseignantId();
-        this.etudiantNom = s.getEtudiantNom();
-        this.entrepriseNom = s.getEntrepriseNom();
-        this.enseignantNom = s.getEnseignantNom();
+        this.statut = s.getStatut().name();
+        this.etudiantId = s.getEtudiant().getId();
+        this.entrepriseId = s.getEntreprise().getId();
+        this.enseignantId = s.getEnseignant() == null ? null : s.getEnseignant().getId();
+        this.etudiantNom = s.getEtudiant().getPrenom() + " " + s.getEtudiant().getNom();
+        this.entrepriseNom = s.getEntreprise().getNom();
+        this.enseignantNom = s.getEnseignant() == null ? null
+                : s.getEnseignant().getPrenom() + " " + s.getEnseignant().getNom();
     }
 
     public Long getId() { return id; }

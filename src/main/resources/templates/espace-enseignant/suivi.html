@@ -61,12 +61,24 @@
                         <div th:each="r : ${reunions}" class="border-start border-4 border-primary ps-3 mb-3">
                             <div class="fw-bold" th:text="${#temporals.format(r.date, 'dd/MM/yyyy')}">10/02/2027</div>
                             <div th:text="${r.compteRendu}">Compte rendu</div>
+                            <div class="mt-2">
+                                <a th:href="@{/espace-enseignant/{e}/stages/{s}/reunions/{r}/modifier#form-reunion(e=${enseignant.id}, s=${stage.id}, r=${r.id})}"
+                                   class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form th:action="@{/espace-enseignant/{e}/stages/{s}/reunions/{r}/supprimer(e=${enseignant.id}, s=${stage.id}, r=${r.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette réunion ?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </div>
                         </div>
 
                         <hr>
-                        <h6 class="fw-bold">Ajouter une réunion</h6>
+                        <h6 class="fw-bold" id="form-reunion"
+                            th:text="${nouvelleReunion.id == null} ? 'Ajouter une réunion' : 'Modifier la réunion'">Ajouter une réunion</h6>
                         <form th:action="@{/espace-enseignant/{e}/stages/{s}/reunions(e=${enseignant.id}, s=${stage.id})}"
                               th:object="${nouvelleReunion}" method="post" novalidate>
+                            <!-- vide = ajout, rempli = modification -->
+                            <input type="hidden" th:field="*{id}">
                             <div class="mb-2">
                                 <input type="date" th:field="*{date}" class="form-control" th:errorclass="is-invalid">
                                 <div class="invalid-feedback" th:errors="*{date}">Erreur date</div>
@@ -76,7 +88,10 @@
                                           placeholder="Compte rendu de la réunion..."></textarea>
                                 <div class="invalid-feedback" th:errors="*{compteRendu}">Erreur compte rendu</div>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-sm">+ Ajouter la réunion</button>
+                            <button type="submit" class="btn btn-primary btn-sm"
+                                    th:text="*{id == null} ? '+ Ajouter la réunion' : 'Enregistrer'">+ Ajouter la réunion</button>
+                            <a th:if="*{id != null}" class="btn btn-outline-secondary btn-sm"
+                               th:href="@{/espace-enseignant/{e}/stages/{s}#reunions(e=${enseignant.id}, s=${stage.id})}">Annuler</a>
                         </form>
                     </div>
                 </div>

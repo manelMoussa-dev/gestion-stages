@@ -7,40 +7,52 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
-import tn.iit.gestionstages.controller.web.demo.EntrepriseDemo;
-import tn.iit.gestionstages.controller.web.demo.StageDemo;
+import tn.iit.gestionstages.entity.Entreprise;
+import tn.iit.gestionstages.entity.Stage;
+import tn.iit.gestionstages.entity.StatutStage;
+import tn.iit.gestionstages.service.EnseignantService;
+import tn.iit.gestionstages.service.EntrepriseService;
+import tn.iit.gestionstages.service.EtudiantService;
+import tn.iit.gestionstages.service.StageService;
 
 @Controller
 public class StatistiqueWebController {
 
-    private final DonneesDemo donnees;
+    private final StageService stageService;
+    private final EtudiantService etudiantService;
+    private final EnseignantService enseignantService;
+    private final EntrepriseService entrepriseService;
 
-    public StatistiqueWebController(DonneesDemo donnees) {
-        this.donnees = donnees;
+    public StatistiqueWebController(StageService stageService, EtudiantService etudiantService,
+                                    EnseignantService enseignantService, EntrepriseService entrepriseService) {
+        this.stageService = stageService;
+        this.etudiantService = etudiantService;
+        this.enseignantService = enseignantService;
+        this.entrepriseService = entrepriseService;
     }
 
     @GetMapping("/statistiques")
     public String statistiques(Model model) {
 
-        List<StageDemo> stages = donnees.getStages();
+        List<Stage> stages = stageService.lister();
+        List<Entreprise> entreprises = entrepriseService.lister();
 
         // 1) Les 4 chiffres principaux
-        model.addAttribute("nbEtudiants", donnees.getEtudiants().size());
-        model.addAttribute("nbEnseignants", donnees.getEnseignants().size());
-        model.addAttribute("nbEntreprises", donnees.getEntreprises().size());
+        model.addAttribute("nbEtudiants", etudiantService.lister().size());
+        model.addAttribute("nbEnseignants", enseignantService.lister().size());
+        model.addAttribute("nbEntreprises", entreprises.size());
         model.addAttribute("nbStages", stages.size());
 
         // 2) Stages par statut
-        long enAttente = stages.stream().filter(s -> "EN_ATTENTE".equals(s.getStatut())).count();
-        long enCours   = stages.stream().filter(s -> "EN_COURS".equals(s.getStatut())).count();
-        long termines  = stages.stream().filter(s -> "TERMINE".equals(s.getStatut())).count();
+        long enAttente = stages.stream().filter(s -> s.getStatut() == StatutStage.EN_ATTENTE).count();
+        long enCours   = stages.stream().filter(s -> s.getStatut() == StatutStage.EN_COURS).count();
+        long termines  = stages.stream().filter(s -> s.getStatut() == StatutStage.TERMINE).count();
         model.addAttribute("enAttente", enAttente);
         model.addAttribute("enCours", enCours);
         model.addAttribute("termines", termines);
 
         // 3) Taux d'encadrement (stages qui ont un enseignant)
-        long avecEncadrant = stages.stream().filter(s -> s.getEnseignantId() != null).count();
+        long avecEncadrant = stages.stream().filter(s -> s.getEnseignant() != null).count();
         long tauxEncadrement = stages.isEmpty() ? 0 : Math.round(avecEncadrant * 100.0 / stages.size());
         model.addAttribute("avecEncadrant", avecEncadrant);
         model.addAttribute("nonAffectes", stages.size() - avecEncadrant);
@@ -49,8 +61,8 @@ public class StatistiqueWebController {
         // 4) Nombre de stages par entreprise (pour le graphique en barres)
         List<String> nomsEntreprises = new ArrayList<>();
         List<Long> stagesParEntreprise = new ArrayList<>();
-        for (EntrepriseDemo e : donnees.getEntreprises()) {
-            long nb = stages.stream().filter(s -> e.getId().equals(s.getEntrepriseId())).count();
+        for (Entreprise e : entreprises) {
+            long nb = stages.stream().filter(s -> e.getId().equals(s.getEntreprise().getId())).count();
             nomsEntreprises.add(e.getNom());
             stagesParEntreprise.add(nb);
         }

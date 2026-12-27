@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
@@ -17,20 +16,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
-import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
-import tn.iit.gestionstages.controller.web.demo.EtudiantDemo;
+import tn.iit.gestionstages.entity.Etudiant;
+import tn.iit.gestionstages.service.EtudiantService;
 
 @Controller
 @RequestMapping("/etudiants")
 public class EtudiantWebController {
 
-    // La liste vient maintenant de l'armoire commune DonneesDemo
-    private final List<EtudiantDemo> etudiants;
-    private long prochainId = 4;
+    private final EtudiantService etudiantService;
 
-    // Spring "injecte" automatiquement DonneesDemo ici
-    public EtudiantWebController(DonneesDemo donneesDemo) {
-        this.etudiants = donneesDemo.getEtudiants();
+    public EtudiantWebController(EtudiantService etudiantService) {
+        this.etudiantService = etudiantService;
     }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
@@ -39,22 +35,17 @@ public class EtudiantWebController {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }
 
-    // Chercher un étudiant par son id
-    private Optional<EtudiantDemo> trouver(Long id) {
-        return etudiants.stream().filter(e -> e.getId().equals(id)).findFirst();
-    }
-
     // 1) Afficher la liste
     @GetMapping
     public String liste(Model model) {
-        model.addAttribute("etudiants", etudiants);
+        model.addAttribute("etudiants", etudiantService.lister());
         return "etudiants/liste";
     }
 
     // 2) Afficher le formulaire VIDE (ajout)
     @GetMapping("/nouveau")
     public String formulaireAjout(Model model) {
-        model.addAttribute("etudiant", new EtudiantDemo());
+        model.addAttribute("etudiant", new Etudiant());
         return "etudiants/formulaire";
     }
 
@@ -62,7 +53,7 @@ public class EtudiantWebController {
     @GetMapping("/{id}/modifier")
     public String formulaireModification(@PathVariable Long id, Model model,
                                          RedirectAttributes redirectAttributes) {
-        Optional<EtudiantDemo> etudiant = trouver(id);
+        Optional<Etudiant> etudiant = etudiantService.trouver(id);
         if (etudiant.isEmpty()) {
             redirectAttributes.addFlashAttribute("erreur", "Étudiant introuvable.");
             return "redirect:/etudiants";
@@ -73,7 +64,7 @@ public class EtudiantWebController {
 
     // 4) Enregistrer : AJOUT (pas d'id) ou MODIFICATION (avec id)
     @PostMapping
-    public String enregistrer(@Valid @ModelAttribute("etudiant") EtudiantDemo etudiant,
+    public String enregistrer(@Valid @ModelAttribute("etudiant") Etudiant etudiant,
                               BindingResult resultat,
                               RedirectAttributes redirectAttributes) {
 
@@ -82,15 +73,10 @@ public class EtudiantWebController {
         }
 
         if (etudiant.getId() == null) {
-            etudiant.setId(prochainId++);
-            etudiants.add(etudiant);
+            etudiantService.creer(etudiant);
             redirectAttributes.addFlashAttribute("message", "Étudiant ajouté avec succès !");
         } else {
-            for (int i = 0; i < etudiants.size(); i++) {
-                if (etudiants.get(i).getId().equals(etudiant.getId())) {
-                    etudiants.set(i, etudiant);
-                }
-            }
+            etudiantService.modifier(etudiant.getId(), etudiant);
             redirectAttributes.addFlashAttribute("message", "Étudiant modifié avec succès !");
         }
         return "redirect:/etudiants";
@@ -99,12 +85,8 @@ public class EtudiantWebController {
     // 5) Supprimer
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        boolean supprime = etudiants.removeIf(e -> e.getId().equals(id));
-        if (supprime) {
-            redirectAttributes.addFlashAttribute("message", "Étudiant supprimé avec succès !");
-        } else {
-            redirectAttributes.addFlashAttribute("erreur", "Étudiant introuvable.");
-        }
+        etudiantService.supprimer(id);
+        redirectAttributes.addFlashAttribute("message", "Étudiant supprimé avec succès !");
         return "redirect:/etudiants";
     }
 }

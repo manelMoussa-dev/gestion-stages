@@ -1,6 +1,5 @@
 package tn.iit.gestionstages.controller.web;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
@@ -17,19 +16,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
-import tn.iit.gestionstages.controller.web.demo.DonneesDemo;
-import tn.iit.gestionstages.controller.web.demo.EntrepriseDemo;
+import tn.iit.gestionstages.entity.Entreprise;
+import tn.iit.gestionstages.service.EntrepriseService;
 
 @Controller
 @RequestMapping("/entreprises")
 public class EntrepriseWebController {
 
-    // La liste vient maintenant de l'armoire commune DonneesDemo
-    private final List<EntrepriseDemo> entreprises;
-    private long prochainId = 4;
+    private final EntrepriseService entrepriseService;
 
-    public EntrepriseWebController(DonneesDemo donneesDemo) {
-        this.entreprises = donneesDemo.getEntreprises();
+    public EntrepriseWebController(EntrepriseService entrepriseService) {
+        this.entrepriseService = entrepriseService;
     }
 
     // Nettoie les champs texte : enlève les espaces, et un champ vide devient null
@@ -38,22 +35,17 @@ public class EntrepriseWebController {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
     }
 
-    // Chercher une entreprise par son id
-    private Optional<EntrepriseDemo> trouver(Long id) {
-        return entreprises.stream().filter(e -> e.getId().equals(id)).findFirst();
-    }
-
     // 1) Afficher la liste
     @GetMapping
     public String liste(Model model) {
-        model.addAttribute("entreprises", entreprises);
+        model.addAttribute("entreprises", entrepriseService.lister());
         return "entreprises/liste";
     }
 
     // 2) Afficher le formulaire VIDE (ajout)
     @GetMapping("/nouveau")
     public String formulaireAjout(Model model) {
-        model.addAttribute("entreprise", new EntrepriseDemo());
+        model.addAttribute("entreprise", new Entreprise());
         return "entreprises/formulaire";
     }
 
@@ -61,7 +53,7 @@ public class EntrepriseWebController {
     @GetMapping("/{id}/modifier")
     public String formulaireModification(@PathVariable Long id, Model model,
                                          RedirectAttributes redirectAttributes) {
-        Optional<EntrepriseDemo> entreprise = trouver(id);
+        Optional<Entreprise> entreprise = entrepriseService.trouver(id);
         if (entreprise.isEmpty()) {
             redirectAttributes.addFlashAttribute("erreur", "Entreprise introuvable.");
             return "redirect:/entreprises";
@@ -72,7 +64,7 @@ public class EntrepriseWebController {
 
     // 4) Enregistrer : AJOUT (pas d'id) ou MODIFICATION (avec id)
     @PostMapping
-    public String enregistrer(@Valid @ModelAttribute("entreprise") EntrepriseDemo entreprise,
+    public String enregistrer(@Valid @ModelAttribute("entreprise") Entreprise entreprise,
                               BindingResult resultat,
                               RedirectAttributes redirectAttributes) {
 
@@ -81,15 +73,10 @@ public class EntrepriseWebController {
         }
 
         if (entreprise.getId() == null) {
-            entreprise.setId(prochainId++);
-            entreprises.add(entreprise);
+            entrepriseService.creer(entreprise);
             redirectAttributes.addFlashAttribute("message", "Entreprise ajoutée avec succès !");
         } else {
-            for (int i = 0; i < entreprises.size(); i++) {
-                if (entreprises.get(i).getId().equals(entreprise.getId())) {
-                    entreprises.set(i, entreprise);
-                }
-            }
+            entrepriseService.modifier(entreprise.getId(), entreprise);
             redirectAttributes.addFlashAttribute("message", "Entreprise modifiée avec succès !");
         }
         return "redirect:/entreprises";
@@ -98,12 +85,8 @@ public class EntrepriseWebController {
     // 5) Supprimer
     @PostMapping("/{id}/supprimer")
     public String supprimer(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        boolean supprime = entreprises.removeIf(e -> e.getId().equals(id));
-        if (supprime) {
-            redirectAttributes.addFlashAttribute("message", "Entreprise supprimée avec succès !");
-        } else {
-            redirectAttributes.addFlashAttribute("erreur", "Entreprise introuvable.");
-        }
+        entrepriseService.supprimer(id);
+        redirectAttributes.addFlashAttribute("message", "Entreprise supprimée avec succès !");
         return "redirect:/entreprises";
     }
 }
